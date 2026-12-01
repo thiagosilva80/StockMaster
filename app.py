@@ -109,9 +109,104 @@ def cadastro():
     return render_template("cadastro.html")
 
 
+
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html")
+
+    if "usuario_id" not in session:
+        return redirect(url_for("login"))
+
+    conexao = criar_conexao()
+
+    try:
+        with conexao.cursor() as cursor:
+
+            # Total de produtos
+            cursor.execute("""
+                SELECT COUNT(*) AS total_produtos
+                FROM tbl_produtos
+            """)
+            total_produtos = cursor.fetchone()["total_produtos"]
+
+            # Produtos com estoque baixo
+            cursor.execute("""
+                SELECT COUNT(*) AS estoque_baixo
+                FROM tbl_produtos
+                WHERE quantidade_produto <= 5
+            """)
+            estoque_baixo = cursor.fetchone()["estoque_baixo"]
+
+            # Valor financeiro do estoque
+            cursor.execute("""
+                SELECT COALESCE(
+                    SUM(quantidade_produto * preco_compra_produto),
+                    0
+                ) AS valor_estoque
+                FROM tbl_produtos
+            """)
+            valor_estoque = cursor.fetchone()["valor_estoque"]
+
+            # Total de movimentações
+            cursor.execute("""
+                SELECT COUNT(*) AS total_movimentacoes
+                FROM tbl_movimentacoes
+            """)
+            total_movimentacoes = cursor.fetchone()["total_movimentacoes"]
+
+            # Total de entradas
+            cursor.execute("""
+                SELECT COALESCE(
+                    SUM(quantidade_movimentacoes), 0
+                ) AS total_entradas
+                FROM tbl_movimentacoes
+                WHERE tipo_movimentacoes = 'Entrada'
+            """)
+            total_entradas = cursor.fetchone()["total_entradas"]
+
+            # Total de saídas
+            cursor.execute("""
+                SELECT COALESCE(
+                    SUM(quantidade_movimentacoes), 0
+                ) AS total_saidas
+                FROM tbl_movimentacoes
+                WHERE tipo_movimentacoes = 'Saída'
+            """)
+            total_saidas = cursor.fetchone()["total_saidas"]
+
+            # Últimas movimentações
+            cursor.execute("""
+                SELECT
+                    p.nome_produto,
+                    m.tipo_movimentacoes,
+                    m.quantidade_movimentacoes,
+                    m.data_movimentacoes
+                FROM tbl_movimentacoes AS m
+                INNER JOIN tbl_produtos AS p
+                    ON m.produtos_id = p.id_produto
+                ORDER BY m.data_movimentacoes DESC
+                LIMIT 5
+            """)
+
+            movimentacoes = cursor.fetchall()
+
+        return render_template(
+            "dashboard.html",
+            total_produtos=total_produtos,
+            estoque_baixo=estoque_baixo,
+            valor_estoque=valor_estoque,
+            total_movimentacoes=total_movimentacoes,
+            total_entradas=total_entradas,
+            total_saidas=total_saidas,
+            movimentacoes=movimentacoes
+        )
+
+    except Exception as erro:
+        print("Erro no dashboard:", erro)
+        return "Erro ao carregar dashboard.", 500
+
+    finally:
+        conexao.close()
+
 
 @app.route ("/produtos")
 def produtos():

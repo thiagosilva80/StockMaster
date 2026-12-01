@@ -1,190 +1,161 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>StockMaster | Dashboard</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}">
 
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
 
 <div class="container">
 
-    <!-- ================= SIDEBAR ================= -->
+    <!-- SIDEBAR -->
 
     <aside class="sidebar">
 
         <div class="logo">
-
             <h2>📦 StockMaster</h2>
-
         </div>
 
-       <nav>
-    <ul>
+        <nav>
+            <ul>
 
-        <li class="active">
-            <a href="{{ url_for('dashboard') }}">
-                <i class="fa-solid fa-house"></i>
-                <span>Dashboard</span>
-            </a>
-        </li>
+                <li class="active">
+                    <a href="{{ url_for('dashboard') }}">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{ url_for('produtos') }}">
-                <i class="fa-solid fa-box"></i>
-                <span>Produtos</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('produtos') }}">
+                        <i class="fa-solid fa-box"></i>
+                        <span>Produtos</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{ url_for('categorias') }}">
-                <i class="fa-solid fa-layer-group"></i>
-                <span>Categorias</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('categorias') }}">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Categorias</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{ url_for('entrada') }}">
-                <i class="fa-solid fa-arrow-right"></i>
-                <span>Entradas</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('entrada') }}">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>Entradas</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{ url_for('saida')}}">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Saídas</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('saida') }}">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Saídas</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{url_for('historico')}}">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-                <span>Histórico</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('historico') }}">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Histórico</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{ url_for('relatorios')}}">
-                <i class="fa-solid fa-chart-column"></i>
-                <span>Relatórios</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('relatorios') }}">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
 
-        <li>
-            <a href="{{ url_for ('configuracoes')}}">
-                <i class="fa-solid fa-gear"></i>
-                <span>Configurações</span>
-            </a>
-        </li>
+                <li>
+                    <a href="{{ url_for('configuracoes') }}">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Configurações</span>
+                    </a>
+                </li>
 
-    </ul>
-</nav>
+            </ul>
+        </nav>
 
     </aside>
 
-    <!-- ================= MAIN ================= -->
+    <!-- CONTEÚDO PRINCIPAL -->
 
     <main class="main">
-
-        <!-- TOPO -->
 
         <header class="topbar">
 
             <div>
-
                 <h1>Dashboard</h1>
-
                 <p>Bem-vindo ao StockMaster</p>
-
             </div>
 
             <div class="profile">
-
                 <i class="fa-solid fa-user"></i>
-
                 <span>{{ session.get("usuario_nome", "Usuário") }}</span>
-
             </div>
 
         </header>
 
-        <!-- CARDS -->
+        <!-- INDICADORES DINÂMICOS -->
 
         <section class="cards">
 
             <div class="card">
-
                 <i class="fa-solid fa-box"></i>
-
                 <h3>Produtos</h3>
-
-                <h2>120</h2>
-
+                <h2>{{ total_produtos }}</h2>
             </div>
 
             <div class="card">
-
                 <i class="fa-solid fa-triangle-exclamation"></i>
-
                 <h3>Estoque Baixo</h3>
-
-                <h2>08</h2>
-
+                <h2>{{ estoque_baixo }}</h2>
             </div>
 
             <div class="card">
-
-                <i class="fa-solid fa-arrow-trend-up"></i>
-
-                <h3>Entradas Hoje</h3>
-
-                <h2>15</h2>
-
+                <i class="fa-solid fa-wallet"></i>
+                <h3>Valor em Estoque</h3>
+                <h2>R$ {{ "{:,.2f}".format(valor_estoque).replace(",", "X").replace(".", ",").replace("X", ".") }}</h2>
             </div>
 
             <div class="card">
-
-                <i class="fa-solid fa-arrow-trend-down"></i>
-
-                <h3>Saídas Hoje</h3>
-
-                <h2>06</h2>
-
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                <h3>Movimentações</h3>
+                <h2>{{ total_movimentacoes }}</h2>
             </div>
 
         </section>
 
-        <!-- CONTEÚDO -->
-
         <section class="content">
 
-            <!-- gráfico -->
+            <!-- GRÁFICO -->
 
             <div class="chart">
 
                 <h2>Movimentação do Estoque</h2>
 
-                <div class="chart-placeholder">
-
-                    📊 Em breve teremos um gráfico com Chart.js
-
+                <div style="position: relative; height: 280px;">
+                    <canvas id="graficoEstoque"></canvas>
                 </div>
 
             </div>
 
-            <!-- tabela -->
+            <!-- TABELA DINÂMICA -->
 
             <div class="table-container">
 
@@ -193,70 +164,34 @@
                 <table>
 
                     <thead>
-
                         <tr>
-
                             <th>Produto</th>
-
                             <th>Tipo</th>
-
                             <th>Quantidade</th>
-
                             <th>Data</th>
-
                         </tr>
-
                     </thead>
 
                     <tbody>
 
-                        <tr>
-
-                            <td>Notebook Dell</td>
-
-                            <td>Entrada</td>
-
-                            <td>10</td>
-
-                            <td>20/07/2026</td>
-
-                        </tr>
+                        {% for movimentacao in movimentacoes %}
 
                         <tr>
-
-                            <td>Mouse Logitech</td>
-
-                            <td>Saída</td>
-
-                            <td>3</td>
-
-                            <td>20/07/2026</td>
-
+                            <td>{{ movimentacao.nome_produto }}</td>
+                            <td>{{ movimentacao.tipo_movimentacoes }}</td>
+                            <td>{{ movimentacao.quantidade_movimentacoes }}</td>
+                            <td>{{ movimentacao.data_movimentacoes }}</td>
                         </tr>
+
+                        {% else %}
 
                         <tr>
-
-                            <td>Monitor LG</td>
-
-                            <td>Entrada</td>
-
-                            <td>5</td>
-
-                            <td>19/07/2026</td>
-
+                            <td colspan="4">
+                                Nenhuma movimentação registrada.
+                            </td>
                         </tr>
 
-                        <tr>
-
-                            <td>Teclado Redragon</td>
-
-                            <td>Saída</td>
-
-                            <td>2</td>
-
-                            <td>19/07/2026</td>
-
-                        </tr>
+                        {% endfor %}
 
                     </tbody>
 
@@ -272,6 +207,79 @@
 
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 
-</body>
+<script>
 
+    const ctx = document.getElementById('graficoEstoque');
+
+    new Chart(ctx, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: ['Entradas', 'Saídas'],
+
+            datasets: [{
+                label: 'Quantidade de unidades',
+
+                data: [
+    Number("{{ total_entradas }}"),
+    Number("{{ total_saidas }}")
+],
+
+                backgroundColor: [
+                    '#22c55e',
+                    '#ef4444'
+                ],
+
+                borderRadius: 8,
+                maxBarThickness: 100
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        color: '#94a3b8'
+                    },
+
+                    grid: {
+                        color: 'rgba(148,163,184,0.15)'
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: '#94a3b8'
+                    },
+
+                    grid: {
+                        display: false
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
 </html>
