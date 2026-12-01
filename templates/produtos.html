@@ -104,7 +104,7 @@
                         </td>
 
                         <td>
-                            {{ produto.data_cadastro_produto.strftime("%d/%m/%Y") }}
+                            {{ produto.data_cadastro_produto[:10].split('-')[::-1] | join('/') if produto.data_cadastro_produto else '-' }}
                         </td>
 
                         <td>
